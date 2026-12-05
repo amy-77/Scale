@@ -102,7 +102,17 @@ python scripts/experiments/run_experiment.py \
 
 `--dry-run` prints commands without launching a model. `--server http://127.0.0.1:31946` evaluates an existing server without changing its configuration or stopping it; verify that server's model and algorithm before using the results. Allocate idle GPUs yourself, for example through `CUDA_VISIBLE_DEVICES`.
 
-Fine-grained comparisons use `--hisa-block 4/8/16` or `--scale-average 4/8/16`. SCALE's default split divisors for those averages are 1/1/2; use `--scale-split` to override them. The target average is not a fixed chunk length. Both methods must use the same candidate budget and dense-final policy for a controlled comparison.
+Fine-grained comparisons use `--hisa-block 4/8/16` or `--scale-average 4/8/16`. For the manuscript's expanded SCALE sweep, pass **both** divisors explicitly:
+
+| Configuration | Runner arguments |
+| --- | --- |
+| SCALE-128 (S32/M128) | `--scale-average 128 --scale-split 32` |
+| SCALE-64 (S8/M64) | `--scale-average 64 --scale-split 8` |
+| SCALE-16 (S2/M16) | `--scale-average 16 --scale-split 2` |
+| SCALE-8 (S4/M8) | `--scale-average 8 --scale-split 4` |
+| SCALE-4 (S2/M4) | `--scale-average 4 --scale-split 2` |
+
+These are the configurations listed in manuscript Appendix J.1. The general-purpose runner's automatic split divisor differs for averages 128, 8, and 4. The target average is not a fixed chunk length. Keep the data, candidate budget, and dense-final policy explicit when making controlled comparisons.
 
 ## Output and measurement scope
 
