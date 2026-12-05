@@ -14,7 +14,9 @@ The current serving implementation is **[`SCALE_relaxed/`](SCALE_relaxed/)**, in
 
 One mean key can represent a homogeneous span well, but can hide important variation in a heterogeneous span. Fixed-size blocks spend the same number of summaries on both.
 
-<p align="center"><img src="assets/overview.png" width="880" alt="Fixed and adaptive chunk boundaries at the same three-summary budget"></p>
+<p align="center"><a href="assets/adaptive_method_diagram.pdf"><img src="assets/overview.png" width="880" alt="Fixed and adaptive chunk boundaries at the same three-summary budget"></a></p>
+
+**Figure 1 from the paper.** Adaptive boundaries improve mean-summary fidelity at the same three-summary budget. Labels [a, b] are inclusive token ranges sharing one mean summary. For these toy keys, cuts after tokens 6 and 12 reduce total Key-SSE from 2.344 (fixed length-8 chunks) to 0.375. Click the figure for the original vector PDF.
 
 SCALE changes **which tokens share a summary**:
 
@@ -28,9 +30,9 @@ The exact-count reference and the relaxed serving path are distinct: the latter 
 
 During chunked prefill, SCALE uses summaries of earlier chunks to select historical candidates and scores the current causal chunk directly. Partition construction runs on a side stream and overlaps with attention and later layers. Decode reuses the final prompt partition, adds summaries for completed blocks of generated tokens, and keeps the open block exact.
 
-<p align="center"><a href="assets/serving_path.png"><img src="assets/serving_path.png" width="880" alt="SCALE serving pipeline: chunked-prefill data view, overlapping main and partition-build streams, and decode with a fixed prompt partition"></a></p>
+<p align="center"><a href="assets/runtime_framework_diagram.pdf"><img src="assets/serving_path.png" width="880" alt="SCALE serving pipeline: chunked-prefill data view, overlapping main and partition-build streams, and decode with a fixed prompt partition"></a></p>
 
-**Figure 4 from the paper.** (a.1) Prefill data view: rows are query chunks and columns are key chunks. (a.2) Prefill stream loop. (b) Decode with a fixed prompt partition. Click the figure to view it at full resolution.
+**Figure 4 from the paper.** (a.1) Prefill data view: rows are query chunks and columns are key chunks. (a.2) Prefill stream loop. (b) Decode with a fixed prompt partition. Click the figure for the original vector PDF.
 
 The paper configuration uses flat DSA indexer scoring for the final prompt chunk. See the [code guide](docs/architecture.md) for the serving implementation and [reproduction guide](docs/reproduce.md) for the exact settings.
 
@@ -47,7 +49,9 @@ Selected results from the manuscript for DeepSeek-V3.2:
 
 SCALE-64 matches flat DSA's 50.4% LongBench-v2 accuracy in this evaluation. The headline serving configuration is S8/M64 with dense-final enabled, candidate budget 8,192, and final Top-K 2,048. RULER uses the frozen 364-example subset; LongBench-v2 uses the frozen 401-example subset. These are the paper's measurement protocols, not full-dataset leaderboard scores. See [reproduction details](docs/reproduce.md) for data selection and comparison controls.
 
-<p align="center"><img src="assets/quality_latency.png" width="720" alt="RULER and LongBench-v2 accuracy versus time to first token for DSA, HISA-64, and SCALE-64"></p>
+<p align="center"><a href="assets/quality_latency_pareto.pdf"><img src="assets/quality_latency.png" width="720" alt="RULER and LongBench-v2 accuracy versus time to first token for DSA, HISA-64, and SCALE-64"></a></p>
+
+**Quality–latency results from the paper.** RULER and LongBench-v2 accuracy versus TTFT at 128K. Click the figure for the original vector PDF. All figures above use the original Overleaf artwork, with PNG previews rendered directly from the PDFs.
 
 ## Quick start
 
