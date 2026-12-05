@@ -1,5 +1,8 @@
 # 在另一台机器运行实验
 
+项目概览见 [README](../README.md)，英文复现说明见 [Reproduction](../docs/reproduce.md)。
+论文主配置为 S8/M64、`dense-final=1`；下文的 `dense-final=0` 命令用于消融实验。
+
 当前实验使用 `SCALE_relaxed/`，模型为 **DeepSeek-V3.2**，默认 S8/M64。
 数据准备可在普通 CPU 电脑运行；模型推理需要 Linux、CUDA 和足够的 GPU 显存。
 当前服务器使用 TP=8；仅下载 GitHub 代码并不会下载模型权重。
@@ -142,14 +145,15 @@ python scripts/experiments/validate_hisa_fine_blocks.py --hisa-source HISA_curre
 
 该补丁扩展现有 grouped Triton 路径到 K=4，并增加对应的调度配置；K=8/16 的
 计算路径保持不变。H20 上已通过 36 项 GPU 参考检查（池化、非连续物理页访问、
-尾块、Top-k）；完整 4-token 端到端精度结果仍须等待评测完成。
+尾块、Top-k）；论文更新版已单独报告 4-token 端到端结果，复现时仍需使用相同数据、
+dense-final 策略和候选预算，不能用内核检查代替模型质量评测。
 SCALE 需要 `tilelang==0.1.11` 和 `apache-tvm-ffi==0.1.11`：0.1.9 在当前代码的
 增量摘要内核编译时会失败。Docker 配方已固定这两个版本。
 
 `git init` 将复制目录设为独立 Git 根目录，确保补丁路径相对于该目录应用。
 基线补丁已校验：还原后的 Python 源码 2,635 个文件与当前实验快照一致。
-历史仓库含 `README.md` / `readme.md` 同名大小写文件，完整推理环境请使用 Linux
-区分大小写的文件系统。
+历史版本含 `README.md` / `readme.md` 同名大小写文件；当前发布整理已移除两个空的
+小写副本，保留原始 README。完整 GPU 推理环境仍需使用 Linux。
 
 ## 5. 运行一个配置
 
