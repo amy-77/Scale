@@ -43,7 +43,9 @@ coexist on that host. Its elapsed times are diagnostic. The attribution runner
 measures 128K input / 128 output, one warmup and three requests. Its `choose_iso`
 selects a nearby measured point against SCALE+dense-final; this is not a complete
 matched-quality/latency frontier and does not isolate partitioning across policies.
-The 4-token kernel configuration is not implemented by this snapshot.
+The original snapshot did not implement the 4-token kernel configuration.
+The later `hisa_block4.patch` adds it; see the current
+[reproduction guide](../../docs/reproduce.md) and its separate validation record.
 
 ## Prepare the fixed-block baseline
 
@@ -59,8 +61,9 @@ export HISA_SOURCE="$PWD/HISA_current"
 ```
 
 The patch reconstructs the Python source used by the current baseline; the
-tree fingerprint is recorded in `provenance.json`. Use a Linux filesystem that
-distinguishes `README.md` from `readme.md` when cloning this historical repository.
+tree fingerprint is recorded in `provenance.json`. Historical revisions contain
+case-colliding `README.md` / `readme.md` paths. The release cleanup removes the two
+empty lowercase files while preserving the upstream READMEs.
 Model weights, generated datasets and GPU/Python environments must be supplied
 separately. The fine-block host environment is recorded in provenance; it does
 not imply identical latency across environments.
