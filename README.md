@@ -4,7 +4,7 @@
 
 Yanlin Qi · Jingze Shi · Sijie Dong · Baotong Lu · Guang Liu · Botao Peng · Themis Palpanas
 
-[Key idea](#key-idea) · [Results](#results) · [Quick start](#quick-start) · [Reproduction](docs/reproduce.md) · [Code guide](docs/architecture.md)
+[Key idea](#key-idea) · [Serving path](#serving-path) · [Results](#results) · [Quick start](#quick-start) · [Reproduction](docs/reproduce.md) · [Code guide](docs/architecture.md)
 
 SCALE (**Score-Adaptive Indexing for Long-Context LLMs**) is a training-free hierarchical index for sparse attention. It gives more indexing resolution to regions whose keys are hard to summarize, while retaining mean summaries, a fixed token refinement budget, and the model's original token-level indexer.
 
@@ -23,6 +23,16 @@ SCALE changes **which tokens share a summary**:
 3. **Retrieve and refine:** rank mean summaries, admit intervals up to a token budget, and rescore the selected raw keys with the original DSA indexer before selecting Top-2,048 tokens.
 
 The exact-count reference and the relaxed serving path are distinct: the latter uses bounded GPU work and can realize fewer summaries than its capacity. No model weights are retrained.
+
+## Serving path
+
+During chunked prefill, SCALE uses summaries of earlier chunks to select historical candidates and scores the current causal chunk directly. Partition construction runs on a side stream and overlaps with attention and later layers. Decode reuses the final prompt partition, adds summaries for completed blocks of generated tokens, and keeps the open block exact.
+
+<p align="center"><a href="assets/serving_path.png"><img src="assets/serving_path.png" width="880" alt="SCALE serving pipeline: chunked-prefill data view, overlapping main and partition-build streams, and decode with a fixed prompt partition"></a></p>
+
+**Figure 4 from the paper.** (a.1) Prefill data view: rows are query chunks and columns are key chunks. (a.2) Prefill stream loop. (b) Decode with a fixed prompt partition. Click the figure to view it at full resolution.
+
+The paper configuration uses flat DSA indexer scoring for the final prompt chunk. See the [code guide](docs/architecture.md) for the serving implementation and [reproduction guide](docs/reproduce.md) for the exact settings.
 
 ## Results
 
